@@ -4,9 +4,11 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import Sidebar from '@/components/Sidebar';
+import { PortaoTermos } from '@/components/PortaoTermos';
+import { supabase } from '@/lib/supabase';
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { session, loading } = useAuth();
+  const { session, loading, profile } = useAuth();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -27,7 +29,12 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (!session) return null;
 
-  return <>{children}</>;
+  return (
+    <PortaoTermos supabase={supabase} schema="public" userId={session.user.id} nome={profile?.name ?? null}
+      sistema="estoque-taon-v1" cor="#1d4ed8">
+      {children}
+    </PortaoTermos>
+  );
 }
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
